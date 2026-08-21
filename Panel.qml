@@ -533,7 +533,16 @@ Panel {
               width: parent.width
               label: "2-hop WireGuard"
               description: "Faster. Off means the 5-hop mixnet, which also hides traffic patterns."
-              checked: nym.twoHop
+              // The value the user just chose, not the one the daemon still
+              // reports — the knob throws now and settles into the real answer
+              // when the command lands, or snaps back if it failed.
+              checked: nym.optimistic("twoHop", nym.twoHop)
+              // Every toggle goes inert while any setting is in flight, because
+              // runSetting drops a second command outright; dimming just the one
+              // that is working says which.
+              enabled: !nym.settingBusy
+              opacity: nym.isPending("twoHop") ? 0.55 : 1.0
+              Behavior on opacity { NumberAnimation { duration: 120 } }
               hasCursor: root.hasCursorOn("mode")
               foreground: root.foreground
               fontFamily: root.fontFamily
@@ -592,7 +601,16 @@ Panel {
               width: parent.width
               label: "Residential exit"
               description: "Leave the mixnet through a residential IP rather than a datacentre one."
-              checked: nym.residentialExit
+              // The value the user just chose, not the one the daemon still
+              // reports — the knob throws now and settles into the real answer
+              // when the command lands, or snaps back if it failed.
+              checked: nym.optimistic("residential", nym.residentialExit)
+              // Every toggle goes inert while any setting is in flight, because
+              // runSetting drops a second command outright; dimming just the one
+              // that is working says which.
+              enabled: !nym.settingBusy
+              opacity: nym.isPending("residential") ? 0.55 : 1.0
+              Behavior on opacity { NumberAnimation { duration: 120 } }
               hasCursor: root.hasCursorOn("residential")
               foreground: root.foreground
               fontFamily: root.fontFamily
@@ -621,7 +639,16 @@ Panel {
               width: parent.width
               label: "Local network access"
               description: "Reach printers, NAS, and other machines on your LAN while the tunnel is up. Blocked by default."
-              checked: nym.lanAllowed
+              // The value the user just chose, not the one the daemon still
+              // reports — the knob throws now and settles into the real answer
+              // when the command lands, or snaps back if it failed.
+              checked: nym.optimistic("lan", nym.lanAllowed)
+              // Every toggle goes inert while any setting is in flight, because
+              // runSetting drops a second command outright; dimming just the one
+              // that is working says which.
+              enabled: !nym.settingBusy
+              opacity: nym.isPending("lan") ? 0.55 : 1.0
+              Behavior on opacity { NumberAnimation { duration: 120 } }
               hasCursor: root.hasCursorOn("lan")
               foreground: root.foreground
               fontFamily: root.fontFamily
@@ -634,7 +661,16 @@ Panel {
               width: parent.width
               label: "Ad blocking"
               description: "Drop known ad and tracker domains at NymVPN's resolver."
-              checked: nym.adBlock
+              // The value the user just chose, not the one the daemon still
+              // reports — the knob throws now and settles into the real answer
+              // when the command lands, or snaps back if it failed.
+              checked: nym.optimistic("adblock", nym.adBlock)
+              // Every toggle goes inert while any setting is in flight, because
+              // runSetting drops a second command outright; dimming just the one
+              // that is working says which.
+              enabled: !nym.settingBusy
+              opacity: nym.isPending("adblock") ? 0.55 : 1.0
+              Behavior on opacity { NumberAnimation { duration: 120 } }
               hasCursor: root.hasCursorOn("adblock")
               foreground: root.foreground
               fontFamily: root.fontFamily
@@ -647,7 +683,16 @@ Panel {
               width: parent.width
               label: "IPv6"
               description: "Carry IPv6 through the tunnel."
-              checked: nym.ipv6
+              // The value the user just chose, not the one the daemon still
+              // reports — the knob throws now and settles into the real answer
+              // when the command lands, or snaps back if it failed.
+              checked: nym.optimistic("ipv6", nym.ipv6)
+              // Every toggle goes inert while any setting is in flight, because
+              // runSetting drops a second command outright; dimming just the one
+              // that is working says which.
+              enabled: !nym.settingBusy
+              opacity: nym.isPending("ipv6") ? 0.55 : 1.0
+              Behavior on opacity { NumberAnimation { duration: 120 } }
               hasCursor: root.hasCursorOn("ipv6")
               foreground: root.foreground
               fontFamily: root.fontFamily
@@ -660,7 +705,16 @@ Panel {
               width: parent.width
               label: "Circumvention transports"
               description: "Disguise the tunnel to get through networks that block VPNs."
-              checked: nym.circumventionTransports
+              // The value the user just chose, not the one the daemon still
+              // reports — the knob throws now and settles into the real answer
+              // when the command lands, or snaps back if it failed.
+              checked: nym.optimistic("circumvention", nym.circumventionTransports)
+              // Every toggle goes inert while any setting is in flight, because
+              // runSetting drops a second command outright; dimming just the one
+              // that is working says which.
+              enabled: !nym.settingBusy
+              opacity: nym.isPending("circumvention") ? 0.55 : 1.0
+              Behavior on opacity { NumberAnimation { duration: 120 } }
               hasCursor: root.hasCursorOn("circumvention")
               foreground: root.foreground
               fontFamily: root.fontFamily

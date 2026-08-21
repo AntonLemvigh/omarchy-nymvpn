@@ -102,6 +102,23 @@ Item {
   property string actionStatus: ""
   property string lastError: ""
 
+  // Which setting is in flight and what it was asked to become. A toggle paints
+  // the pending choice rather than the value the daemon still reports, so the
+  // knob throws the moment it is clicked instead of sitting on the old value
+  // for the second or two the command takes. Clearing the key on exit is also
+  // what reverts the switch when the command failed — no separate rollback.
+  property string pendingKey: ""
+  property bool pendingValue: false
+  readonly property bool settingBusy: settingProcess.running
+
+  function optimistic(key, actual) {
+    return pendingKey === key ? pendingValue : actual
+  }
+
+  function isPending(key) {
+    return pendingKey === key && settingProcess.running
+  }
+
   readonly property bool busy: connectionProcess.running || settingProcess.running
     || Model.isBusyPhase(phase)
 
@@ -460,15 +477,15 @@ Item {
 
   function setTwoHop(enabled) {
     runSetting(["tunnel", "set", "--two-hop", enabled ? "on" : "off"],
-      enabled ? "Switching to 2-hop WireGuard…" : "Switching to 5-hop mixnet…", true)
+      enabled ? "Switching to 2-hop WireGuard…" : "Switching to 5-hop mixnet…", true, "twoHop", enabled)
   }
 
   function setIpv6(enabled) {
-    runSetting(["tunnel", "set", "--ipv6", enabled ? "on" : "off"], "", true)
+    runSetting(["tunnel", "set", "--ipv6", enabled ? "on" : "off"], "", true, "ipv6", enabled)
   }
 
   function setCircumventionTransports(enabled) {
-    runSetting(["tunnel", "set", "--circumvention-transports", enabled ? "on" : "off"], "", true)
+    runSetting(["tunnel", "set", "--circumvention-transports", enabled ? "on" : "off"], "", true, "circumvention", enabled)
   }
 
   // Neither of these needs a reconnect — verified against the daemon, the
@@ -476,16 +493,16 @@ Item {
   // live tunnel alone.
   function setAdBlock(enabled) {
     runSetting(["ad-block", "set", enabled ? "on" : "off"],
-      enabled ? "Ad blocking on" : "Ad blocking off", false)
+      enabled ? "Ad blocking on" : "Ad blocking off", false, "adblock", enabled)
   }
 
   function setLanAccess(allowed) {
     runSetting(["lan", "set", allowed ? "allow" : "block"],
-      allowed ? "Local network allowed" : "Local network blocked", false)
+      allowed ? "Local network allowed" : "Local network blocked", false, "lan", allowed)
   }
 
   function setResidentialExit(enabled) {
-    runSetting(["gateway", "set", "--residential-exit", enabled ? "on" : "off"], "", true)
+    runSetting(["gateway", "set", "--residential-exit", enabled ? "on" : "off"], "", true, "residential", enabled)
   }
 
   // `choice` is a country code, or "auto"/"random" for the two non-country
@@ -514,9 +531,11 @@ Item {
     return ["--" + side + "-country", String(choice).toUpperCase()]
   }
 
-  function runSetting(args, label, reconnectIfConnected) {
+  function runSetting(args, label, reconnectIfConnected, key, value) {
     if (!ready || settingProcess.running) return
     actionStatus = label || ""
+    pendingKey = key === undefined ? "" : String(key)
+    pendingValue = value === true
     settingProcess.reconnectAfter = reconnectIfConnected === true
     settingProcess.command = [root.cli].concat(args)
     settingProcess.running = true
@@ -685,6 +704,9 @@ Item {
     stdout: StdioCollector { id: settingStdout; waitForEnd: true }
     stderr: StdioCollector { id: settingStderr; waitForEnd: true }
     onExited: function(exitCode) {
+      // Dropping the pending key here is what both ends the busy state and,
+      // on failure, snaps the switch back to whatever the daemon actually has.
+      root.pendingKey = ""
       if (exitCode !== 0) {
         root.lastError = root.elide(settingStderr.text || settingStdout.text || "Could not apply setting")
         root.actionStatus = root.lastError

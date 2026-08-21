@@ -12,6 +12,7 @@ the `nym-vpnc` command-line client.
 - Allow or block LAN access while the tunnel is up (printers, NAS, local SSH)
 - Toggle ad blocking, IPv6, circumvention transports, and the residential exit
 - Desktop notifications on connect, disconnect, and tunnel errors
+- Toggles throw the instant you click them and dim while the daemon catches up
 - Connection uptime that survives a shell restart without ever inventing a number
 - Tells you exactly what is missing — package, group, daemon, polkit rule — and copies the fix command
 
