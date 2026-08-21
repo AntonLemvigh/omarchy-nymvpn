@@ -1,0 +1,24 @@
+post_install() {
+  getent group nym-vpn >/dev/null || groupadd -r nym-vpn
+  cat <<'MSG'
+==> NymVPN installed. To finish:
+
+      sudo usermod -aG nym-vpn "$USER"
+      sudo systemctl enable --now nym-vpnd.service
+
+    Then log out and back in. `id -nG` must list nym-vpn: group membership is
+    granted at login, so usermod alone does not affect the running session.
+
+    Finally store your account mnemonic from https://nym.com/account:
+
+      nym-vpnc account store-account
+MSG
+}
+
+post_upgrade() {
+  getent group nym-vpn >/dev/null || groupadd -r nym-vpn
+}
+
+post_remove() {
+  getent group nym-vpn >/dev/null && groupdel nym-vpn || true
+}

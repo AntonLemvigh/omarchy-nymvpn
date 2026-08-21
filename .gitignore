@@ -1,0 +1,5 @@
+# makepkg working directories and build output under packaging/
+packaging/*/src/
+packaging/*/pkg/
+packaging/*/*.pkg.tar.*
+packaging/*/*.tar.gz

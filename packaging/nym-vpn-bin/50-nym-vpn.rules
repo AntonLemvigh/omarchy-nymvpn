@@ -1,0 +1,23 @@
+// Members of the nym-vpn group may open the nym-vpnd control socket without
+// authenticating.
+//
+// The daemon installs its own polkit action (com.nymvpn.vpnd.unix-access) at
+// startup with <allow_active>auth_self</allow_active>, and it checks that
+// action on *every* socket connection — not once per session. Any tool that
+// talks to nym-vpnd repeatedly (the omarchy NymVPN bar widget runs several
+// commands per panel open) therefore raises a password prompt every time,
+// which is unusable.
+//
+// This rule is the standard group-exemption pattern used by docker, libvirt,
+// and wireshark: trust is granted to a group you opt into, rather than by
+// disabling the daemon's client verification for everyone with
+// --disable-client-verification.
+//
+// The subject is a unix-process carrying the calling client's pid and uid
+// (nym-ipc's authentication/linux.rs builds it with Subject::new_for_owner),
+// so isInGroup resolves the caller's own groups.
+polkit.addRule(function(action, subject) {
+  if (action.id == "com.nymvpn.vpnd.unix-access" && subject.isInGroup("nym-vpn")) {
+    return polkit.Result.YES;
+  }
+});

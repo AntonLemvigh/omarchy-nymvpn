@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.antonlemvigh.nymvpn",
+  "name": "NymVPN",
+  "version": "0.1.0",
+  "author": "Anton",
+  "license": "MIT",
+  "description": "NymVPN tunnel state, 2-hop/5-hop switching, and entry/exit gateway selection in the Omarchy bar.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "NymVPN",
+    "description": "Connect and disconnect NymVPN, switch between the 5-hop mixnet and 2-hop WireGuard, pick entry and exit gateways, and control LAN access and ad blocking.",
+    "category": "Network",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "gatewayCacheMinutes": 60,
+      "cliPath": "",
+      "notifications": true
+    },
+    "schema": [
+      {
+        "key": "notifications",
+        "type": "boolean",
+        "label": "Desktop notifications",
+        "defaultValue": true,
+        "description": "Announce connects, disconnects, and tunnel errors."
+      },
+      {
+        "key": "gatewayCacheMinutes",
+        "type": "integer",
+        "label": "Gateway list cache (minutes)",
+        "min": 1,
+        "max": 1440,
+        "step": 5,
+        "defaultValue": 60,
+        "description": "How long a fetched gateway list stays fresh before the panel asks the daemon again."
+      },
+      {
+        "key": "cliPath",
+        "type": "string",
+        "label": "nym-vpnc path",
+        "defaultValue": "",
+        "description": "Optional. Leave empty to use the nym-vpnc found on PATH."
+      }
+    ]
+  }
+}
