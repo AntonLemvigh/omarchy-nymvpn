@@ -3,6 +3,8 @@
 Bar widget for [NymVPN](https://nym.com) on Omarchy Quattro, driven entirely by
 the `nym-vpnc` command-line client.
 
+![The NymVPN panel, connected](preview.png)
+
 ## Features
 
 - Tunnel state in the bar, pushed live by `nym-vpnc status --listen` rather than polled
