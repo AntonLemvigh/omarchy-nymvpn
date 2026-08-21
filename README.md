@@ -37,8 +37,14 @@ Inside the panel:
 ## Requirements
 
 - `nym-vpnd` running as a systemd service, and `nym-vpnc` on `PATH`
-- Membership of the `nym-vpn` group
-- `wl-copy` for the copy-the-fix-command action
+- Membership of the `nym-vpn` group, and a polkit rule granting it (see below)
+- `polkit` — `pkcheck` is how the plugin decides whether it may talk to the daemon
+- `libnotify` — `notify-send`, for connect/disconnect notifications (optional; turn
+  the `notifications` setting off if you would rather not have them)
+- `wl-clipboard` — `wl-copy`, for the copy-the-fix-command action
+
+Everything the plugin runs is a subprocess; it links against nothing and needs no
+build step.
 
 ### Why the group matters
 
@@ -151,6 +157,25 @@ omarchy bar move io.github.antonlemvigh.nymvpn      # optional, to reposition
 ```
 
 Then follow **Setup** above to get `nym-vpnd` running and authorized.
+
+## Removal
+
+```bash
+omarchy plugin disable io.github.antonlemvigh.nymvpn
+omarchy plugin remove io.github.antonlemvigh.nymvpn
+rm -f ~/.cache/omarchy/nymvpn-session
+```
+
+That is everything the plugin owns. It writes exactly one file outside its own
+directory — the uptime stamp above, in the cache — and it never edits your
+configuration on its own: NymVPN settings change only when you click a control,
+and the bar entry in `shell.json` is managed by `omarchy plugin enable/disable`.
+
+`nym-vpnd` itself is a separate package and is left alone. To remove that too:
+
+```bash
+sudo pacman -R nym-vpn-bin        # or nym-vpnd nym-vpnc, if installed from the AUR
+```
 
 ## Uptime, honestly
 

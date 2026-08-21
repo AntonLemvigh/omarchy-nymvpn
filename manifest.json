@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "id": "io.github.antonlemvigh.nymvpn",
   "name": "NymVPN",
-  "version": "0.1.0",
-  "author": "Anton",
+  "version": "1.0.0",
+  "author": "Anton Lemvigh",
   "license": "MIT",
-  "description": "NymVPN tunnel state, 2-hop/5-hop switching, and entry/exit gateway selection in the Omarchy bar.",
+  "description": "NymVPN tunnel state, 2-hop/5-hop switching, entry and exit gateway selection, LAN access, ad blocking, and connection uptime in the Omarchy bar.",
   "kinds": [
     "bar-widget"
   ],
